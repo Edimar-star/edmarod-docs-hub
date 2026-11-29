@@ -1,0 +1,28 @@
+﻿# Secretos y entorno
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node / Web
+node_modules/
+dist/
+build/
+.astro/
+.cache/
+
+# Python / SQLite local
+__pycache__/
+*.py[cod]
+.venv/
+*.db
+*.sqlite
+*.sqlite3
+
+# Sistema / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
