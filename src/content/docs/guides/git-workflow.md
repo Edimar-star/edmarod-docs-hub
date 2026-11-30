@@ -1,4 +1,4 @@
-﻿---
+---
 title: Estándar de Git, Ramas y Commits Atómicos
 description: Reglas obligatorias de versionado, ramas, Pull Requests y commits pequeños para todos los repositorios de edmarod.com.
 sidebar:

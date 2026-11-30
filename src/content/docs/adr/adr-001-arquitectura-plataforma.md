@@ -1,4 +1,4 @@
-﻿---
+---
 title: "ADR-001: Arquitectura base de la Engineering Platform"
 description: Decisiones fundacionales sobre Cloudflare sin SPOF, VPS de 32 GB, seguridad Tailscale + Tunnel y simplicidad operativa.
 sidebar:

@@ -1,4 +1,4 @@
-﻿name: CI — Build Astro Starlight
+name: CI — Build Astro Starlight
 
 on:
   pull_request:

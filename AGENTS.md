@@ -1,4 +1,4 @@
-﻿# Contexto del Repositorio: `docs-hub` (Ecosistema `edmarod.com`)
+# Contexto del Repositorio: `docs-hub` (Ecosistema `edmarod.com`)
 
 - **Rol:** Proyecto 6 — Engineering Docs Hub (docs.edmarod.com) alojado en Cloudflare Pages.
 - **Stack:** Astro Starlight (Markdown/MDX + Mermaid + búsqueda estática).

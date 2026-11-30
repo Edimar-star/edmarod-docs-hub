@@ -1,4 +1,4 @@
-﻿# Engineering Docs Hub — `docs.edmarod.com` (Proyecto 6)
+# Engineering Docs Hub — `docs.edmarod.com` (Proyecto 6)
 
 - **Dominio:** `https://docs.edmarod.com`
 - **Hosting:** Cloudflare Pages (capa gratuita, fuera del VPS)

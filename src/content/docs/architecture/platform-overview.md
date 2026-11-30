@@ -1,4 +1,4 @@
-﻿---
+---
 title: Arquitectura General de edmarod.com
 description: Separación entre capa pública en Cloudflare Edge, plataforma de operación en VPS y los 6 proyectos principales.
 sidebar:
