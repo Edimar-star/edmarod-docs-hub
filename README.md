@@ -1,17 +1,24 @@
 ﻿# Engineering Docs Hub — `docs.edmarod.com` (Proyecto 6)
 
 - **Dominio:** `https://docs.edmarod.com`
-- **Hosting:** Cloudflare Pages (fuera del VPS, sin SPOF)
-- **Stack sugerido:** Astro Starlight (Markdown/MDX + Mermaid + búsqueda estática)
+- **Hosting:** Cloudflare Pages (capa gratuita, fuera del VPS)
+- **Framework:** Astro 5 + Starlight
 
-## Propósito
+## Estructura de contenido
 
-Documentar de forma continua, pública y verificable todo lo que se construye y opera en el ecosistema `edmarod.com`:
-- `content/build-log/` — Bitácora cronológica de avances por fase y proyecto.
-- `content/architecture/` — Diagramas y documentación técnica por proyecto.
-- `content/adr/` — Architecture Decision Records (decisiones y trade-offs).
-- `content/guides/` — Runbooks públicos, estándar de Git/PRs y guías operativas.
+- `src/content/docs/build-log/` — Bitácora cronológica de avances por fase y proyecto.
+- `src/content/docs/architecture/` — Diagramas y documentación técnica.
+- `src/content/docs/adr/` — Architecture Decision Records.
+- `src/content/docs/guides/` — Guías públicas y estándar de Git/PRs.
 
-## Flujo de actualización
+## Desarrollo local
 
-Cada hito relevante en cualquiera de los proyectos se documenta mediante rama + commits atómicos + Pull Request en este repositorio. Al hacer merge a `main`, Cloudflare Pages publica automáticamente `docs.edmarod.com`.
+```bash
+npm install
+npm run dev
+```
+
+## Build de producción (Cloudflare Pages)
+
+- **Build command:** `npm run build`
+- **Build output directory:** `dist`
