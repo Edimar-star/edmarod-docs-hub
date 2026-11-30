@@ -1,0 +1,34 @@
+﻿---
+title: Engineering Docs Hub
+description: Documentación viva, arquitectura, ADRs y Build Log del ecosistema edmarod.com.
+template: splash
+hero:
+  tagline: Registro técnico en vivo de cómo se diseña, despliega, asegura y opera el ecosistema edmarod.com.
+  actions:
+    - text: Leer Build Log
+      link: /build-log/2026-11-29-fases-0-a-2/
+      icon: right-arrow
+    - text: Ver System Status
+      link: https://status.edmarod.com
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+## Qué encontrarás aquí
+
+<CardGrid stagger>
+  <Card title="Build Log" icon="open-book">
+    Bitácora cronológica real con cada hito, problema técnico encontrado en producción y cómo se resolvió.
+  </Card>
+  <Card title="Arquitectura" icon="setting">
+    Topología de Cloudflare Edge + VPS Ubuntu 26.04 (32 GB RAM / 500 GB SSD), redes aisladas y observabilidad dual.
+  </Card>
+  <Card title="ADRs" icon="document">
+    Architecture Decision Records explicando el porqué y los trade-offs detrás de cada decisión de ingeniería.
+  </Card>
+  <Card title="Guías y Estándares" icon="approve-check">
+    Flujo obligatorio de ramas, Pull Requests, commits atómicos y runbooks públicos de operación.
+  </Card>
+</CardGrid>
