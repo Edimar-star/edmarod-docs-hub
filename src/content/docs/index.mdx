@@ -16,6 +16,48 @@ hero:
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
 
+<div class="ed-meta-row">
+  <span class="ed-pill is-green">● 6 Live Services</span>
+  <span class="ed-pill">Zero Public VPS Ports</span>
+  <span class="ed-pill">Cloudflare Free Tier · $0/mo Edge</span>
+</div>
+
+<div class="ed-topology">
+  <div class="ed-topology-head">
+    <strong>Edge &amp; Tunnel Topology — Zero-SPOF Deployment</strong>
+    <span>FIG 1.0 · INGRESS FLOW</span>
+  </div>
+  <div class="ed-flow">
+    <div class="ed-node">
+      <small>01 · INGRESS</small>
+      <strong>Cloudflare Edge</strong>
+      <span>WAF + TLS 1.3 + Static Assets</span>
+    </div>
+    <div class="ed-node">
+      <small>02 · ENCRYPTED</small>
+      <strong>Cloudflare Tunnel</strong>
+      <span>QUIC Outbound-Only · 0 open ports</span>
+    </div>
+    <div class="ed-node is-navy">
+      <small>03 · GATEWAY</small>
+      <strong>Kong 3.7 Gateway</strong>
+      <span>DB-less Declarative + Rate Limits</span>
+    </div>
+    <div class="ed-node">
+      <small>04 · ORIGIN MESH</small>
+      <strong>VPS Services &amp; Data</strong>
+      <span>PostgreSQL · DuckDB · Redis · R2</span>
+    </div>
+  </div>
+  <div class="ed-eco-bar">
+    <a class="ed-eco-link" href="https://edmarod.com">Portfolio ↗</a>
+    <a class="ed-eco-link" href="https://status.edmarod.com">System Status ↗</a>
+    <a class="ed-eco-link" href="https://excel.edmarod.com">Excel Engine ↗</a>
+    <a class="ed-eco-link" href="https://data.edmarod.com">Data / ML ↗</a>
+    <a class="ed-eco-link" href="https://support.edmarod.com">Support Desk ↗</a>
+  </div>
+</div>
+
 ## Qué encontrarás aquí
 
 <CardGrid stagger>
