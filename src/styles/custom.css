@@ -1,46 +1,114 @@
-/* edmarod Light Technical Precision — Astro Starlight Custom Theme (Google Stitch) */
+/* edmarod Engineering Docs — Warm Editorial Copper Theme (Astro Starlight) */
 
 :root {
   --sl-font: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --sl-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --sl-nav-height: 4rem;
 }
 
-/* Primary Light Editorial Technical Precision palette */
+/* ============================================================================
+   LIGHT MODE (Default) — Warm Parchment + Burnt Copper + Espresso Ink
+   ============================================================================ */
 :root[data-theme='light'] {
-  --sl-color-white: #111827;
-  --sl-color-gray-1: #1f2937;
-  --sl-color-gray-2: #374151;
-  --sl-color-gray-3: #6b7280;
-  --sl-color-gray-4: #9ca3af;
-  --sl-color-gray-5: #e5e1d8;
-  --sl-color-gray-6: #f2f0ea;
-  --sl-color-gray-7: #f8f7f4;
+  color-scheme: light;
+
+  --sl-color-white: #1c1917;
+  --sl-color-gray-1: #292524;
+  --sl-color-gray-2: #44403c;
+  --sl-color-gray-3: #78716c;
+  --sl-color-gray-4: #a8a29e;
+  --sl-color-gray-5: #e6dfd4;
+  --sl-color-gray-6: #f3efe9;
+  --sl-color-gray-7: #faf8f5;
   --sl-color-black: #ffffff;
 
-  --sl-color-bg: #f8f7f4;
-  --sl-color-bg-nav: rgba(248, 247, 244, 0.92);
-  --sl-color-bg-sidebar: #f4f2ec;
-  --sl-color-bg-inline-code: #eeece5;
-  --sl-color-hairline-light: #e5e1d8;
-  --sl-color-hairline: #ddd8cc;
-  --sl-color-hairline-shade: #d3cdc0;
+  --sl-color-bg: #faf8f5;
+  --sl-color-bg-nav: rgba(250, 248, 245, 0.92);
+  --sl-color-bg-sidebar: #f3efe9;
+  --sl-color-bg-inline-code: #f0e9df;
+  --sl-color-hairline-light: #e6dfd4;
+  --sl-color-hairline: #dfd6c8;
+  --sl-color-hairline-shade: #cfc4b3;
 
-  --sl-color-accent-low: #e4ecf5;
-  --sl-color-accent: #1e3a5f;
-  --sl-color-accent-high: #102542;
+  --sl-color-accent-low: #fef3c7;
+  --sl-color-accent: #b45309;
+  --sl-color-accent-high: #7c2d12;
+
+  /* Custom Editorial Surface Tokens */
+  --ed-surface: #ffffff;
+  --ed-surface-alt: #f7f3ec;
+  --ed-border: #e6dfd4;
+  --ed-border-hover: #c9b9a3;
+  --ed-ink: #1c1917;
+  --ed-ink-muted: #57534e;
+  --ed-copper: #b45309;
+  --ed-copper-strong: #9a3412;
+  --ed-copper-soft: #fff7ed;
+  --ed-copper-border: #fed7aa;
+  --ed-green-bg: #ecfdf5;
+  --ed-green-border: #a7f3d0;
+  --ed-green-ink: #047857;
+  --ed-accent-card-bg: #7c2d12;
+  --ed-accent-card-border: #9a3412;
+  --ed-accent-card-ink: #fffbeb;
+  --ed-accent-card-muted: #fde68a;
+  --ed-shadow-sm: 0 1px 3px rgba(28, 25, 23, 0.05);
+  --ed-shadow-md: 0 8px 24px rgba(28, 25, 23, 0.07);
 }
 
-/* Balanced Dark fallback if a reader toggles dark mode */
+/* ============================================================================
+   DARK MODE — Warm Charcoal + Amber Gold + Soft Sand Ink
+   ============================================================================ */
 :root[data-theme='dark'] {
-  --sl-color-accent-low: #17283f;
-  --sl-color-accent: #60a5fa;
-  --sl-color-accent-high: #dbeafe;
-  --sl-color-bg: #0f141e;
-  --sl-color-bg-nav: rgba(15, 20, 30, 0.9);
-  --sl-color-bg-sidebar: #131926;
+  color-scheme: dark;
+
+  --sl-color-white: #f5f2ed;
+  --sl-color-gray-1: #e7e2da;
+  --sl-color-gray-2: #c7bfb3;
+  --sl-color-gray-3: #9a9082;
+  --sl-color-gray-4: #6b6358;
+  --sl-color-gray-5: #332d26;
+  --sl-color-gray-6: #1f1b17;
+  --sl-color-gray-7: #141210;
+  --sl-color-black: #141210;
+
+  --sl-color-bg: #141210;
+  --sl-color-bg-nav: rgba(20, 18, 16, 0.92);
+  --sl-color-bg-sidebar: #1a1714;
+  --sl-color-bg-inline-code: #26211c;
+  --sl-color-hairline-light: #2b251f;
+  --sl-color-hairline: #332c24;
+  --sl-color-hairline-shade: #433a30;
+
+  --sl-color-accent-low: #3a230b;
+  --sl-color-accent: #f59e0b;
+  --sl-color-accent-high: #fef3c7;
+
+  /* Custom Editorial Surface Tokens */
+  --ed-surface: #1d1915;
+  --ed-surface-alt: #171411;
+  --ed-border: #332c24;
+  --ed-border-hover: #57493a;
+  --ed-ink: #f5f2ed;
+  --ed-ink-muted: #b5aba0;
+  --ed-copper: #f59e0b;
+  --ed-copper-strong: #fbbf24;
+  --ed-copper-soft: rgba(245, 158, 11, 0.12);
+  --ed-copper-border: rgba(245, 158, 11, 0.34);
+  --ed-green-bg: rgba(16, 185, 129, 0.12);
+  --ed-green-border: rgba(52, 211, 153, 0.32);
+  --ed-green-ink: #34d399;
+  --ed-accent-card-bg: #2c1b0c;
+  --ed-accent-card-border: #b45309;
+  --ed-accent-card-ink: #fffbeb;
+  --ed-accent-card-muted: #fcd34d;
+  --ed-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28);
+  --ed-shadow-md: 0 10px 28px rgba(0, 0, 0, 0.38);
 }
 
-/* Header & Brand Polish */
+/* ============================================================================
+   HEADER, SEARCH & THEME SELECTOR
+   ============================================================================ */
 header.header {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -49,59 +117,149 @@ header.header {
 
 .site-title {
   font-weight: 800 !important;
-  letter-spacing: -0.02em;
-  gap: 0.65rem !important;
+  letter-spacing: -0.025em;
+  gap: 0.7rem !important;
+  color: var(--ed-ink) !important;
 }
 
-/* Sidebar Editorial Hierarchy */
+.site-title img {
+  border-radius: 8px;
+}
+
+starlight-theme-select select {
+  border-radius: 9px;
+  border: 1px solid var(--ed-border);
+  background-color: var(--ed-surface);
+  color: var(--ed-ink);
+  font-weight: 600;
+  padding-inline: 0.65rem 1.85rem;
+  transition: border-color 0.15s ease;
+}
+
+starlight-theme-select select:hover {
+  border-color: var(--ed-copper);
+}
+
+starlight-theme-select option {
+  background-color: var(--ed-surface);
+  color: var(--ed-ink);
+}
+
+/* ============================================================================
+   SIDEBAR EDITORIAL HIERARCHY
+   ============================================================================ */
 nav.sidebar .top-level > li > details > summary .large,
 nav.sidebar .group-label .large {
   font-family: var(--sl-font-mono);
   font-size: 0.72rem;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: #c2410c;
+  color: var(--ed-copper);
+}
+
+nav.sidebar a {
+  border-radius: 8px;
+  transition: background-color 0.14s ease, color 0.14s ease;
 }
 
 nav.sidebar a[aria-current='page'] {
   font-weight: 700;
-  border-radius: 8px;
+  background: var(--ed-copper-soft);
+  color: var(--ed-copper-strong);
+  border-left: 3px solid var(--ed-copper);
 }
 
-/* Elevated White Cards on Warm Alabaster Canvas */
-:root[data-theme='light'] .card {
-  background: #ffffff;
-  border: 1px solid #e5e1d8;
-  border-radius: 14px;
-  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
-  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+/* Generous top breathing room below sticky header */
+.content-panel {
+  padding-top: 2rem;
 }
 
-:root[data-theme='light'] .card:hover {
-  transform: translateY(-2px);
-  border-color: #c7c0b3;
-  box-shadow: 0 6px 20px rgba(17, 24, 39, 0.06);
+/* ============================================================================
+   HERO & BUTTONS (SPLASH HOME)
+   ============================================================================ */
+.hero {
+  padding-block: clamp(2.5rem, 5vw, 4.25rem) clamp(1.5rem, 3vw, 2.5rem);
 }
 
-/* Hero Typography & Buttons */
 .hero h1 {
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
   font-weight: 800;
+  color: var(--ed-ink);
+}
+
+.hero .tagline {
+  color: var(--ed-ink-muted);
+  max-width: 58ch;
 }
 
 .hero .sl-link-button.primary {
-  background: #1e3a5f;
-  border-color: #1e3a5f;
-  color: #ffffff;
+  background: #b45309;
+  border-color: #b45309;
+  color: #fffbeb;
   border-radius: 10px;
   font-weight: 700;
+  box-shadow: 0 2px 10px rgba(180, 83, 9, 0.22);
 }
 
 .hero .sl-link-button.primary:hover {
-  background: #142a47;
+  background: #9a3412;
+  border-color: #9a3412;
 }
 
-/* Ecosystem Pills & Zero-SPOF Topology Card (Home Splash) */
+:root[data-theme='dark'] .hero .sl-link-button.primary {
+  background: #d97706;
+  border-color: #d97706;
+  color: #141210;
+}
+
+:root[data-theme='dark'] .hero .sl-link-button.primary:hover {
+  background: #f59e0b;
+  border-color: #f59e0b;
+}
+
+.hero .sl-link-button.secondary,
+.hero .sl-link-button.minimal {
+  border-radius: 10px;
+  font-weight: 700;
+  color: var(--ed-ink);
+}
+
+/* ============================================================================
+   STARLIGHT CARDS & LINK CARDS
+   ============================================================================ */
+.card,
+.sl-link-card {
+  background: var(--ed-surface) !important;
+  border: 1px solid var(--ed-border) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--ed-shadow-sm);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.card:hover,
+.sl-link-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--ed-copper) !important;
+  box-shadow: var(--ed-shadow-md);
+}
+
+.sl-link-card .title {
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--ed-ink);
+}
+
+.sl-link-card .description {
+  color: var(--ed-ink-muted);
+}
+
+.sl-link-card .icon {
+  color: var(--ed-copper);
+}
+
+/* ============================================================================
+   HOME METADATA PILLS & ZERO-SPOF TOPOLOGY DIAGRAM
+   ============================================================================ */
 .ed-meta-row {
   display: flex;
   flex-wrap: wrap;
@@ -113,36 +271,35 @@ nav.sidebar a[aria-current='page'] {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 11px;
+  padding: 5px 12px;
   border-radius: 999px;
   font-family: var(--sl-font-mono);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
-  background: #ffffff;
-  border: 1px solid #e5e1d8;
-  color: #374151;
+  background: var(--ed-surface);
+  border: 1px solid var(--ed-border);
+  color: var(--ed-ink-muted);
 }
 
 .ed-pill.is-green {
-  background: #ecfdf5;
-  border-color: #a7f3d0;
-  color: #059669;
+  background: var(--ed-green-bg);
+  border-color: var(--ed-green-border);
+  color: var(--ed-green-ink);
+}
+
+.ed-pill.is-copper {
+  background: var(--ed-copper-soft);
+  border-color: var(--ed-copper-border);
+  color: var(--ed-copper-strong);
 }
 
 .ed-topology {
-  background: #ffffff;
-  border: 1px solid #e5e1d8;
+  background: var(--ed-surface);
+  border: 1px solid var(--ed-border);
   border-radius: 16px;
-  padding: 22px;
-  margin: 18px 0 28px;
-  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.04);
-}
-
-:root[data-theme='dark'] .ed-topology,
-:root[data-theme='dark'] .ed-pill {
-  background: #161d2b;
-  border-color: #263145;
-  color: #e2e8f0;
+  padding: 24px;
+  margin: 18px 0 32px;
+  box-shadow: var(--ed-shadow-sm);
 }
 
 .ed-topology-head {
@@ -151,18 +308,21 @@ nav.sidebar a[aria-current='page'] {
   align-items: baseline;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .ed-topology-head strong {
-  font-size: 1rem;
+  font-size: 1.02rem;
+  color: var(--ed-ink);
+  letter-spacing: -0.01em;
 }
 
 .ed-topology-head span {
   font-family: var(--sl-font-mono);
   font-size: 0.72rem;
   letter-spacing: 0.08em;
-  color: #6b7280;
+  color: var(--ed-copper);
+  font-weight: 700;
 }
 
 .ed-flow {
@@ -172,26 +332,28 @@ nav.sidebar a[aria-current='page'] {
 }
 
 .ed-node {
-  border: 1px solid #e5e1d8;
+  border: 1px solid var(--ed-border);
   border-radius: 12px;
-  padding: 14px;
-  background: #faf9f6;
+  padding: 15px;
+  background: var(--ed-surface-alt);
 }
 
-.ed-node.is-navy {
-  background: #1e3a5f;
-  border-color: #1e3a5f;
-  color: #ffffff;
+.ed-node.is-accent {
+  background: var(--ed-accent-card-bg);
+  border-color: var(--ed-accent-card-border);
+  color: var(--ed-accent-card-ink);
 }
 
-.ed-node.is-navy small,
-.ed-node.is-navy span {
-  color: #cbd5e1;
+.ed-node.is-accent small {
+  color: var(--ed-accent-card-muted);
 }
 
-:root[data-theme='dark'] .ed-node:not(.is-navy) {
-  background: #0f141e;
-  border-color: #263145;
+.ed-node.is-accent strong {
+  color: var(--ed-accent-card-ink);
+}
+
+.ed-node.is-accent span {
+  color: rgba(255, 251, 235, 0.84);
 }
 
 .ed-node small {
@@ -200,59 +362,80 @@ nav.sidebar a[aria-current='page'] {
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #c2410c;
-  margin-bottom: 4px;
+  color: var(--ed-copper);
+  margin-bottom: 5px;
 }
 
 .ed-node strong {
   display: block;
-  font-size: 0.92rem;
-  margin-bottom: 4px;
+  font-size: 0.94rem;
+  color: var(--ed-ink);
+  margin-bottom: 5px;
 }
 
 .ed-node span {
   display: block;
   font-family: var(--sl-font-mono);
-  font-size: 0.74rem;
-  color: #6b7280;
-  line-height: 1.45;
+  font-size: 0.73rem;
+  color: var(--ed-ink-muted);
+  line-height: 1.5;
 }
 
-.ed-eco-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.ed-topology-foot {
   margin-top: 16px;
   padding-top: 14px;
-  border-top: 1px solid #e5e1d8;
-}
-
-.ed-eco-link {
-  display: inline-flex;
+  border-top: 1px solid var(--ed-border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
   align-items: center;
-  gap: 5px;
-  padding: 6px 12px;
-  border-radius: 8px;
-  border: 1px solid #d3cdc0;
-  background: #ffffff;
-  color: #1e3a5f !important;
+  gap: 10px;
   font-size: 0.82rem;
-  font-weight: 700;
-  text-decoration: none !important;
+  color: var(--ed-ink-muted);
 }
 
-.ed-eco-link:hover {
-  border-color: #1e3a5f;
-  background: #f0f4f8;
+.ed-topology-foot code {
+  font-family: var(--sl-font-mono);
+  font-size: 0.76rem;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--ed-copper-soft);
+  color: var(--ed-copper-strong);
+  border: 1px solid var(--ed-copper-border);
 }
 
-@media (max-width: 820px) {
+/* ============================================================================
+   ARTICLE PROSE, TABLES & CALLOUTS POLISH
+   ============================================================================ */
+.sl-markdown-content table {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--ed-border);
+}
+
+.sl-markdown-content th {
+  background: var(--ed-surface-alt);
+  font-family: var(--sl-font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ed-ink);
+}
+
+.sl-markdown-content code:not(pre code) {
+  border-radius: 6px;
+  padding: 0.14rem 0.4rem;
+  font-size: 0.84em;
+  border: 1px solid var(--ed-border);
+}
+
+@media (max-width: 900px) {
   .ed-flow {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 540px) {
   .ed-flow {
     grid-template-columns: 1fr;
   }
