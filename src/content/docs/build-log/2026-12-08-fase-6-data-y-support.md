@@ -37,4 +37,4 @@ Con la **Fase 6** completada, todos los proyectos principales de aplicaciones de
 3. **WebSockets en Python 3.12:** `gevent` + `gevent-websocket` + Gunicorn funciona limpiamente en Python 3.12 (evitando incompatibilidades de `eventlet`), y registrar los handlers de Socket.IO explícitamente en `create_app()` mantiene la suite `pytest` aislada entre fixtures.
 
 ## Siguiente paso
-- **Fase 7:** pase unificado de **Design v2** apoyado en el estudio de wireframes interactivo (`edmarod_design_flows.html`), polish de `edmarod.com`, `status.edmarod.com`, `excel.edmarod.com` y `docs.edmarod.com`, más cierre de `platform.edmarod.com` / videos demo.
+- **Fase 7:** rediseño proyecto por proyecto con identidad visual propia por dominio, portafolio 3D Three.js + CV ATS, telemetría `/api/ping` sin gasto de KV, mapas Esri sin API key y control de acceso RBAC en servidor. Ver [Build Log — Fase 7](/build-log/2026-12-13-fase-7-rediseno-y-rbac/).

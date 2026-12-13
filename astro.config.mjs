@@ -6,10 +6,12 @@ export default defineConfig({
   site: 'https://docs.edmarod.com',
   integrations: [
     starlight({
-      title: 'edmarod.com / Engineering Docs',
+      title: 'Engineering Docs',
       description: 'Documentación viva, arquitectura, ADRs y Build Log del ecosistema edmarod.com.',
+      favicon: '/favicon.svg',
       logo: {
         src: './src/assets/er-logo.svg',
+        alt: 'edmarod Engineering Docs',
       },
       customCss: ['./src/styles/custom.css'],
       head: [
@@ -39,7 +41,7 @@ export default defineConfig({
         root: { label: 'Español', lang: 'es' },
       },
       social: [
-        { icon: 'github', label: 'GitHub', href: 'https://github.com/Edimar-star' },
+        { icon: 'github', label: 'GitHub', href: 'https://github.com/Edimar-star/edmarod-docs-hub' },
       ],
       sidebar: [
         { label: 'Inicio', link: '/' },
@@ -58,16 +60,6 @@ export default defineConfig({
         {
           label: 'Guías y Estándares',
           autogenerate: { directory: 'guides' },
-        },
-        {
-          label: 'Ecosistema en vivo',
-          items: [
-            { label: 'Portafolio (edmarod.com)', link: 'https://edmarod.com' },
-            { label: 'System Status', link: 'https://status.edmarod.com' },
-            { label: 'Excel Engine', link: 'https://excel.edmarod.com' },
-            { label: 'Data / ML Lakehouse', link: 'https://data.edmarod.com' },
-            { label: 'Support Desk', link: 'https://support.edmarod.com' },
-          ],
         },
       ],
     }),
