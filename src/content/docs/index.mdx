@@ -3,23 +3,24 @@ title: Engineering Docs Hub
 description: Documentación viva, arquitectura, ADRs y Build Log del ecosistema edmarod.com.
 template: splash
 hero:
-  tagline: Registro técnico en vivo de cómo se diseña, despliega, asegura y opera el ecosistema edmarod.com.
+  tagline: Registro técnico en vivo de cómo se diseña, despliega, asegura y opera cada servicio de edmarod.com.
   actions:
-    - text: Leer Build Log
-      link: /build-log/2026-12-01-fases-3-y-4/
+    - text: Leer Build Log (Fase 7)
+      link: /build-log/2026-12-13-fase-7-rediseno-y-rbac/
       icon: right-arrow
-    - text: Ver System Status
-      link: https://status.edmarod.com
-      icon: external
+    - text: Ver Arquitectura
+      link: /architecture/platform-overview/
+      icon: open-book
       variant: minimal
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
 <div class="ed-meta-row">
-  <span class="ed-pill is-green">● 6 Live Services</span>
-  <span class="ed-pill">Zero Public VPS Ports</span>
-  <span class="ed-pill">Cloudflare Free Tier · $0/mo Edge</span>
+  <span class="ed-pill is-green">● 6 Servicios en Producción</span>
+  <span class="ed-pill is-copper">0 Puertos Públicos en VPS</span>
+  <span class="ed-pill">Cloudflare Free Tier · $0/mes Edge</span>
+  <span class="ed-pill">Astro Starlight · Workers Assets</span>
 </div>
 
 <div class="ed-topology">
@@ -31,46 +32,51 @@ import { Card, CardGrid } from '@astrojs/starlight/components';
     <div class="ed-node">
       <small>01 · INGRESS</small>
       <strong>Cloudflare Edge</strong>
-      <span>WAF + TLS 1.3 + Static Assets</span>
+      <span>WAF · TLS Strict · Workers Assets</span>
     </div>
     <div class="ed-node">
       <small>02 · ENCRYPTED</small>
       <strong>Cloudflare Tunnel</strong>
-      <span>QUIC Outbound-Only · 0 open ports</span>
+      <span>cloudflared QUIC · 0 puertos abiertos</span>
     </div>
-    <div class="ed-node is-navy">
-      <small>03 · GATEWAY</small>
-      <strong>Kong 3.7 Gateway</strong>
-      <span>DB-less Declarative + Rate Limits</span>
+    <div class="ed-node is-accent">
+      <small>03 · REVERSE PROXY</small>
+      <strong>Traefik / Coolify</strong>
+      <span>Redes aisladas · Healthchecks · Rollbacks</span>
     </div>
     <div class="ed-node">
       <small>04 · ORIGIN MESH</small>
-      <strong>VPS Services &amp; Data</strong>
+      <strong>VPS Apps &amp; Data</strong>
       <span>PostgreSQL · DuckDB · Redis · R2</span>
     </div>
   </div>
-  <div class="ed-eco-bar">
-    <a class="ed-eco-link" href="https://edmarod.com">Portfolio ↗</a>
-    <a class="ed-eco-link" href="https://status.edmarod.com">System Status ↗</a>
-    <a class="ed-eco-link" href="https://excel.edmarod.com">Excel Engine ↗</a>
-    <a class="ed-eco-link" href="https://data.edmarod.com">Data / ML ↗</a>
-    <a class="ed-eco-link" href="https://support.edmarod.com">Support Desk ↗</a>
+  <div class="ed-topology-foot">
+    <span>Administración privada exclusiva por <code>Tailscale</code> + cadena <code>DOCKER-USER</code> en UFW.</span>
+    <span>Backups cifrados <code>Restic → R2</code> · Sonda externa <code>Cron */5m</code></span>
   </div>
 </div>
 
-## Qué encontrarás aquí
+## Secciones principales
 
 <CardGrid stagger>
-  <Card title="Build Log" icon="open-book">
-    Bitácora cronológica real con cada hito, problema técnico encontrado en producción y cómo se resolvió.
-  </Card>
-  <Card title="Arquitectura" icon="setting">
-    Topología de Cloudflare Edge + VPS Ubuntu 26.04 (32 GB RAM / 500 GB SSD), redes aisladas y observabilidad dual.
-  </Card>
-  <Card title="ADRs" icon="document">
-    Architecture Decision Records explicando el porqué y los trade-offs detrás de cada decisión de ingeniería.
-  </Card>
-  <Card title="Guías y Estándares" icon="approve-check">
-    Flujo obligatorio de ramas, Pull Requests, commits atómicos y runbooks públicos de operación.
-  </Card>
+  <LinkCard
+    title="Build Log"
+    description="Bitácora cronológica real desde Fases 0–2 hasta Fase 7 con incidentes, métricas y soluciones en producción."
+    href="/build-log/2026-12-13-fase-7-rediseno-y-rbac/"
+  />
+  <LinkCard
+    title="Arquitectura General"
+    description="Topología Zero-SPOF en Cloudflare Edge + VPS Ubuntu 26.04 (32 GB RAM / 500 GB SSD) y observabilidad dual."
+    href="/architecture/platform-overview/"
+  />
+  <LinkCard
+    title="Architecture Decision Records (ADRs)"
+    description="Decisiones técnicas documentadas con contexto y trade-offs: infraestructura base, seguridad AST y RBAC en servidor."
+    href="/adr/adr-003-identidad-por-dominio-telemetria-cero-costo-y-rbac/"
+  />
+  <LinkCard
+    title="Guías y Estándares"
+    description="Flujo obligatorio de ramas, Pull Requests, commits atómicos Conventional Commits y verificación en producción."
+    href="/guides/git-workflow/"
+  />
 </CardGrid>
