@@ -1,0 +1,485 @@
+---
+interface Props {
+  mode?: 'full' | 'compact';
+}
+
+const { mode = 'full' } = Astro.props;
+
+const fullNodes = {
+  // Tier 1: Edge
+  portfolio: {
+    id: 'portfolio',
+    tier: 'CAPA PÚBLICA · CLOUDFLARE EDGE ($0/MES)',
+    name: 'edmarod.com — Portafolio',
+    host: 'edmarod.com',
+    paths: ['all', 'edge'],
+    stack: 'Cloudflare Pages · Three.js (2 mundos) · Modo Clásico · LaTeX ATS PDF',
+    security: 'TLS 1.3 Strict · Sin SPOF respecto al VPS · WebGL pausado en Modo Clásico',
+    metric: '100% disponible incluso durante reinicios del VPS',
+    docHref: '/build-log/2026-12-13-fase-7-rediseno-y-rbac/',
+    docLabel: 'Ver Fase 7 — Portafolio',
+  },
+  status: {
+    id: 'status',
+    tier: 'CAPA PÚBLICA · CLOUDFLARE WORKER + KV ($0/MES)',
+    name: 'status.edmarod.com — System Monitor',
+    host: 'status.edmarod.com',
+    paths: ['all', 'edge'],
+    stack: 'Cloudflare Worker · STATUS_KV · Cron */5m · Alertas Telegram · /api/ping',
+    security: 'Solo lectura pública · Cron es único escritor KV (~288/1,000 día) · /api/ping usa 0 KV writes',
+    metric: 'Monitoreo externo independiente del servidor de origen',
+    docHref: '/adr/adr-003-identidad-por-dominio-telemetria-cero-costo-y-rbac/',
+    docLabel: 'Ver ADR-003 — Telemetría',
+  },
+  docs: {
+    id: 'docs',
+    tier: 'CAPA PÚBLICA · CLOUDFLARE WORKERS ASSETS ($0/MES)',
+    name: 'docs.edmarod.com — Docs Hub',
+    host: 'docs.edmarod.com',
+    paths: ['all', 'edge'],
+    stack: 'Astro 5 + Starlight · Pagefind Search · Workers Builds CI/CD',
+    security: 'Activos estáticos inmutables en Edge · Deploy automático al hacer merge en main',
+    metric: 'Cero latencia de origen · Sin dependencia de Docker ni VPS',
+    docHref: '/architecture/platform-overview/',
+    docLabel: 'Ver Arquitectura General',
+  },
+
+  // Tier 2: Zero-Trust Corridor
+  waf: {
+    id: 'waf',
+    tier: 'CORREDOR ZERO-TRUST · INGRESS',
+    name: 'Cloudflare WAF & Edge TLS',
+    host: '*.edmarod.com',
+    paths: ['all', 'edge', 'vps'],
+    stack: 'Cloudflare Anycast · WAF · TLS Full (Strict) · Rate Limiting',
+    security: 'Oculta la IP real del VPS · Filtra bots y picos antes de tocar el túnel',
+    metric: 'Terminación HTTPS delegada en Edge con latencia global baja',
+    docHref: '/adr/adr-001-arquitectura-plataforma/',
+    docLabel: 'Ver ADR-001 — Arquitectura',
+  },
+  tunnel: {
+    id: 'tunnel',
+    tier: 'CORREDOR ZERO-TRUST · ENCRYPTED TUNNEL',
+    name: 'Cloudflare Tunnel (cloudflared)',
+    host: 'QUIC Saliente → VPS',
+    paths: ['all', 'vps'],
+    stack: 'cloudflared daemon · Conexión QUIC cifrada saliente · UFW + DOCKER-USER',
+    security: '0 puertos públicos abiertos (sin 80, sin 443, sin 22 en Internet)',
+    metric: 'Superficie de ataque de red reducida a cero puertos expuestos',
+    docHref: '/adr/adr-002-seguridad-demos-y-contenedores/',
+    docLabel: 'Ver ADR-002 — Seguridad',
+  },
+  traefik: {
+    id: 'traefik',
+    tier: 'CORREDOR ZERO-TRUST · REVERSE PROXY',
+    name: 'Traefik + Coolify Proxy',
+    host: 'coolify-proxy:80 (interno)',
+    paths: ['all', 'vps', 'admin'],
+    stack: 'Traefik · Coolify v4 · Healthchecks GET /health · Rolling Updates',
+    security: 'Enrutamiento interno por host · Rollback automático si falla /health · Admin solo Tailscale',
+    metric: 'Despliegues reproducibles desde GHCR con tags inmutables sha-<commit>',
+    docHref: '/adr/adr-002-seguridad-demos-y-contenedores/',
+    docLabel: 'Ver ADR-002 — Contenedores',
+  },
+
+  // Tier 3: VPS Apps
+  excel: {
+    id: 'excel',
+    tier: 'VPS UBUNTU 26.04 · APP AISLADA',
+    name: 'Excel Automation Studio',
+    host: 'excel.edmarod.com',
+    paths: ['all', 'vps'],
+    stack: 'Python 3.12 · FastAPI · OpenPyXL · Motor AST restringido · Reglas YAML',
+    security: 'Cero eval()/exec() · Subidas en TemporaryDirectory con borrado inmediato · Usuario no-root',
+    metric: 'Inspección y validación declarativa en milisegundos (POST /api/inspect)',
+    docHref: '/build-log/2026-12-01-fases-3-y-4/',
+    docLabel: 'Ver Build Log — Excel',
+  },
+  wegotyou: {
+    id: 'wegotyou',
+    tier: 'VPS + EDGE · MULTI-REPO PLATFORM',
+    name: 'WeGotYou Marketplace',
+    host: 'wegotyou.edmarod.com / wegotyou-api',
+    paths: ['all', 'vps', 'data'],
+    stack: 'Expo Web SPAs (Edge) + Kong 3.7 (DB-less) → Go Orchestrator + Socket.IO + LiteLLM',
+    security: 'Kong inmutable en GHCR · Base de datos wegotyou (58 tablas) con rol aislado',
+    metric: 'Tiempo real con Redis Pub/Sub y restore Restic → R2 verificado',
+    docHref: '/build-log/2026-12-07-fase-5-wegotyou/',
+    docLabel: 'Ver Fase 5 — WeGotYou',
+  },
+  data: {
+    id: 'data',
+    tier: 'VPS UBUNTU 26.04 · DATA & ML LAKEHOUSE',
+    name: 'Geospatial Data & ML Platform',
+    host: 'data.edmarod.com',
+    paths: ['all', 'vps', 'data'],
+    stack: 'FastAPI · DuckDB · 42 particiones Hive Parquet · scikit-learn · Leaflet + Esri ArcGIS',
+    security: 'Explorador SQL con parser SELECT/WITH + DuckDB read_only=True + enable_external_access=false',
+    metric: '106,092 registros diarios · Modelo WildfireRisk-HGB ROC-AUC 0.9164 (~20ms)',
+    docHref: '/build-log/2026-12-08-fase-6-data-y-support/',
+    docLabel: 'Ver Fase 6 — Data/ML',
+  },
+  support: {
+    id: 'support',
+    tier: 'VPS UBUNTU 26.04 · ENTERPRISE SUPPORT DESK',
+    name: 'Support Desk + RBAC 403',
+    host: 'support.edmarod.com',
+    paths: ['all', 'vps', 'data'],
+    stack: 'Multi-stage Node 22 → Python 3.12 · React 18 TS · Flask · Socket.IO (gevent) · Postgres',
+    security: 'RBAC server-side verificado contra tabla agents (403 Forbidden) + HMAC-SHA256 Meta Webhooks',
+    metric: 'Deduplicación idempotente por wamid y Playbook operativo integrado',
+    docHref: '/adr/adr-003-identidad-por-dominio-telemetria-cero-costo-y-rbac/',
+    docLabel: 'Ver ADR-003 — RBAC',
+  },
+
+  // Tier 3: Data & Private Admin
+  postgres: {
+    id: 'postgres',
+    tier: 'VPS · SERVICIOS COMPARTIDOS (RED INTERNA)',
+    name: 'PostgreSQL + Redis',
+    host: 'edmarod-postgres / redis (0 puertos host)',
+    paths: ['all', 'data'],
+    stack: 'PostgreSQL 16 (1 DB y usuario aislado por aplicación) + Redis Pub/Sub',
+    security: 'Sin publicación de puertos al host · Principio de mínimo privilegio entre apps',
+    metric: 'Aislamiento lógico estricto entre wegotyou y support_platform',
+    docHref: '/adr/adr-001-arquitectura-plataforma/',
+    docLabel: 'Ver ADR-001 — Datos',
+  },
+  backups: {
+    id: 'backups',
+    tier: 'RESILIENCIA · BACKUPS CIFRADOS OFF-SITE',
+    name: 'Restic → Cloudflare R2',
+    host: 'Snapshot cifrado automático',
+    paths: ['all', 'data', 'admin'],
+    stack: 'pg_dump automatizado · Restic (cifrado AES-256) · Cloudflare R2 Storage',
+    security: 'Backups inmutables fuera del VPS con pruebas reales de restauración (03-test-restore.sh)',
+    metric: 'Recuperación íntegra verificada de las 58 tablas sin pérdida de datos',
+    docHref: '/build-log/2026-12-07-fase-5-wegotyou/',
+    docLabel: 'Ver prueba de restore',
+  },
+  tailscale: {
+    id: 'tailscale',
+    tier: 'PLANO DE ADMINISTRACIÓN PRIVADO',
+    name: 'Tailscale Mesh + Observabilidad',
+    host: 'VPN WireGuard privada (0 acceso público)',
+    paths: ['all', 'admin'],
+    stack: 'Tailscale · Coolify Admin · Beszel (CPU/RAM) · Dozzle (Logs) · Uptime Kuma',
+    security: 'SSH y paneles de operación accesibles exclusivamente desde dispositivos autenticados en Tailscale',
+    metric: 'Observabilidad dual: externa (Cloudflare Worker) + interna (Beszel/Dozzle)',
+    docHref: '/adr/adr-001-arquitectura-plataforma/',
+    docLabel: 'Ver ADR-001 — Seguridad',
+  },
+};
+
+const compactNodes = [
+  {
+    id: 'c-edge',
+    step: '01 · INGRESS',
+    title: 'Cloudflare Edge',
+    sub: 'WAF · TLS Strict · Workers Assets',
+    detail: 'Terminación HTTPS/TLS 1.3 en el borde, protección WAF/Rate Limit y hosting $0/mes sin SPOF para edmarod.com, status.edmarod.com y docs.edmarod.com.',
+    badge: 'Sin SPOF · $0/mes',
+    href: '/architecture/platform-overview/',
+  },
+  {
+    id: 'c-tunnel',
+    step: '02 · ENCRYPTED',
+    title: 'Cloudflare Tunnel',
+    sub: 'cloudflared QUIC · 0 puertos públicos',
+    detail: 'El VPS abre una conexión QUIC saliente cifrada hacia Cloudflare. Los puertos 22, 80 y 443 permanecen completamente cerrados en Internet (UFW + DOCKER-USER).',
+    badge: '0 puertos expuestos',
+    href: '/adr/adr-001-arquitectura-plataforma/',
+  },
+  {
+    id: 'c-proxy',
+    step: '03 · REVERSE PROXY',
+    title: 'Traefik / Coolify',
+    sub: 'Redes aisladas · Healthchecks · Rollbacks',
+    detail: 'Enruta tráfico HTTP interno hacia cada contenedor según subdominio, valida GET /health antes de conmutar tráfico y ejecuta rollbacks automáticos ante fallos.',
+    badge: 'Rolling updates',
+    href: '/adr/adr-002-seguridad-demos-y-contenedores/',
+    accent: true,
+  },
+  {
+    id: 'c-origin',
+    step: '04 · ORIGIN MESH',
+    title: 'VPS Apps & Data',
+    sub: 'PostgreSQL · DuckDB · Redis · R2',
+    detail: 'Ubuntu 26.04 (32 GB RAM / 500 GB SSD) ejecutando Excel Studio, WeGotYou, Data/ML Lakehouse y Support Desk (RBAC 403), respaldado con Restic cifrado hacia Cloudflare R2.',
+    badge: '4 apps + R2 backups',
+    href: '/build-log/2026-12-13-fase-7-rediseno-y-rbac/',
+  },
+];
+---
+
+{mode === 'compact' ? (
+  <section class="ed-topo-card not-content" data-ed-compact-topo>
+    <div class="ed-topo-head">
+      <div>
+        <span class="ed-eyebrow">FIG 1.0 · FLUJO DE TRÁFICO INTERACTIVO</span>
+        <h3>Edge &amp; Tunnel Topology — Zero-SPOF Deployment</h3>
+      </div>
+      <span class="ed-topo-hint">Haz clic en cualquier etapa para inspeccionarla</span>
+    </div>
+
+    <div class="ed-compact-grid">
+      {compactNodes.map((n, idx) => (
+        <button
+          type="button"
+          class:list={['ed-compact-node', { 'is-accent': n.accent, 'is-selected': idx === 2 }]}
+          data-compact-node={n.id}
+          data-title={n.title}
+          data-detail={n.detail}
+          data-badge={n.badge}
+          data-href={n.href}
+          aria-pressed={idx === 2 ? 'true' : 'false'}
+        >
+          <span class="ed-node-step">{n.step}</span>
+          <strong class="ed-node-title">{n.title}</strong>
+          <span class="ed-node-sub">{n.sub}</span>
+        </button>
+      ))}
+    </div>
+
+    <div class="ed-compact-inspector" data-compact-inspector>
+      <div class="ed-ci-top">
+        <span class="ed-ci-badge" data-ci-badge>{compactNodes[2].badge}</span>
+        <strong data-ci-title>{compactNodes[2].title}</strong>
+      </div>
+      <p data-ci-detail>{compactNodes[2].detail}</p>
+      <a class="ed-ci-link" data-ci-link href={compactNodes[2].href}>Explorar arquitectura completa →</a>
+    </div>
+  </section>
+) : (
+  <section class="ed-arch not-content" data-ed-arch>
+    <div class="ed-arch-header">
+      <div>
+        <span class="ed-eyebrow">DIAGRAMA INTERACTIVO · ARQUITECTURA EN PRODUCCIÓN</span>
+        <h3>Topología Zero-SPOF: Cloudflare Edge + Tunnel + VPS Ubuntu 26.04</h3>
+      </div>
+      <div class="ed-arch-filters" role="tablist" aria-label="Filtrar ruta de tráfico">
+        <button type="button" class="ed-filter-btn is-active" data-arch-filter="all" aria-selected="true">Todo</button>
+        <button type="button" class="ed-filter-btn" data-arch-filter="edge" aria-selected="false">Capa Edge ($0)</button>
+        <button type="button" class="ed-filter-btn" data-arch-filter="vps" aria-selected="false">Tráfico VPS</button>
+        <button type="button" class="ed-filter-btn" data-arch-filter="data" aria-selected="false">Datos &amp; R2</button>
+        <button type="button" class="ed-filter-btn" data-arch-filter="admin" aria-selected="false">Tailscale Admin</button>
+      </div>
+    </div>
+
+    <div class="ed-arch-canvas">
+      <!-- TIER 1: CLOUDFLARE EDGE -->
+      <div class="ed-tier" data-tier="edge">
+        <div class="ed-tier-label">
+          <span class="ed-dot is-green"></span>
+          <span>CAPA 1 · CLOUDFLARE EDGE (SIN SPOF · $0/MES)</span>
+        </div>
+        <div class="ed-tier-grid is-3">
+          {(['portfolio', 'status', 'docs'] as const).map((key) => {
+            const node = fullNodes[key];
+            return (
+              <button type="button" class="ed-anode" data-node-id={node.id} data-paths={node.paths.join(',')}>
+                <span class="ed-anode-host">{node.host}</span>
+                <strong>{node.name.split('—')[1]?.trim() || node.name}</strong>
+                <span class="ed-anode-meta">Cloudflare Edge</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <!-- CONNECTOR 1 -> 2 -->
+      <div class="ed-connector" aria-hidden="true">
+        <svg viewBox="0 0 600 28" preserveAspectRatio="none">
+          <line x1="300" y1="0" x2="300" y2="22" class="ed-conn-line" />
+          <polygon points="295,18 305,18 300,27" class="ed-conn-arrow" />
+        </svg>
+        <span>HTTPS TLS 1.3 Strict · WAF · Rate Limit</span>
+      </div>
+
+      <!-- TIER 2: ZERO-TRUST INGRESS -->
+      <div class="ed-tier is-corridor" data-tier="corridor">
+        <div class="ed-tier-label">
+          <span class="ed-dot is-copper"></span>
+          <span>CAPA 2 · CORREDOR ZERO-TRUST (0 PUERTOS PÚBLICOS EN VPS)</span>
+        </div>
+        <div class="ed-corridor-grid">
+          {(['waf', 'tunnel', 'traefik'] as const).map((key, idx) => {
+            const node = fullNodes[key];
+            return (
+              <button
+                type="button"
+                class:list={['ed-anode', { 'is-highlight': key === 'tunnel', 'is-selected': key === 'tunnel' }]}
+                data-node-id={node.id}
+                data-paths={node.paths.join(',')}
+              >
+                <span class="ed-anode-step">0{idx + 1}</span>
+                <strong>{node.name}</strong>
+                <span class="ed-anode-meta">{node.host}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <!-- CONNECTOR 2 -> 3 -->
+      <div class="ed-connector" aria-hidden="true">
+        <svg viewBox="0 0 600 28" preserveAspectRatio="none">
+          <line x1="300" y1="0" x2="300" y2="22" class="ed-conn-line" />
+          <polygon points="295,18 305,18 300,27" class="ed-conn-arrow" />
+        </svg>
+        <span>Redes Docker Aisladas · Healthchecks GET /health</span>
+      </div>
+
+      <!-- TIER 3: VPS UBUNTU 26.04 -->
+      <div class="ed-tier" data-tier="vps">
+        <div class="ed-tier-label">
+          <span class="ed-dot is-blue"></span>
+          <span>CAPA 3 · VPS UBUNTU 26.04 (32 GB RAM · 500 GB SSD)</span>
+        </div>
+
+        <div class="ed-vps-sublabel">Aplicaciones activas 24/7</div>
+        <div class="ed-tier-grid is-4">
+          {(['excel', 'wegotyou', 'data', 'support'] as const).map((key) => {
+            const node = fullNodes[key];
+            return (
+              <button type="button" class="ed-anode" data-node-id={node.id} data-paths={node.paths.join(',')}>
+                <span class="ed-anode-host">{node.host.split(' ')[0]}</span>
+                <strong>{node.name}</strong>
+                <span class="ed-anode-meta">Coolify Container</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div class="ed-vps-sublabel">Capa de datos, respaldos y administración privada</div>
+        <div class="ed-tier-grid is-3">
+          {(['postgres', 'backups', 'tailscale'] as const).map((key) => {
+            const node = fullNodes[key];
+            return (
+              <button type="button" class="ed-anode is-infra" data-node-id={node.id} data-paths={node.paths.join(',')}>
+                <span class="ed-anode-host">{node.host}</span>
+                <strong>{node.name}</strong>
+                <span class="ed-anode-meta">{key === 'tailscale' ? 'Solo Tailscale' : 'Sin puertos host'}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVE INSPECTOR PANEL -->
+    <div class="ed-arch-inspector" data-arch-inspector>
+      <div class="ed-ai-header">
+        <div>
+          <span class="ed-ai-tier" data-ai-tier>{fullNodes.tunnel.tier}</span>
+          <h4 data-ai-name>{fullNodes.tunnel.name}</h4>
+        </div>
+        <a class="ed-ai-doclink" data-ai-link href={fullNodes.tunnel.docHref}>{fullNodes.tunnel.docLabel} →</a>
+      </div>
+      <div class="ed-ai-grid">
+        <div class="ed-ai-box">
+          <span>STACK / RUNTIME</span>
+          <p data-ai-stack>{fullNodes.tunnel.stack}</p>
+        </div>
+        <div class="ed-ai-box">
+          <span>SEGURIDAD Y AISLAMIENTO</span>
+          <p data-ai-security>{fullNodes.tunnel.security}</p>
+        </div>
+        <div class="ed-ai-box">
+          <span>GARANTÍA OPERATIVA</span>
+          <p data-ai-metric>{fullNodes.tunnel.metric}</p>
+        </div>
+      </div>
+    </div>
+
+    <script type="application/json" data-arch-nodes set:html={JSON.stringify(fullNodes)} />
+  </section>
+)}
+
+<script>
+  // Compact home diagram controller
+  document.querySelectorAll<HTMLElement>('[data-ed-compact-topo]').forEach((root) => {
+    const buttons = root.querySelectorAll<HTMLButtonElement>('[data-compact-node]');
+    const badgeEl = root.querySelector<HTMLElement>('[data-ci-badge]');
+    const titleEl = root.querySelector<HTMLElement>('[data-ci-title]');
+    const detailEl = root.querySelector<HTMLElement>('[data-ci-detail]');
+    const linkEl = root.querySelector<HTMLAnchorElement>('[data-ci-link]');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        buttons.forEach((b) => {
+          b.classList.remove('is-selected');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        btn.classList.add('is-selected');
+        btn.setAttribute('aria-pressed', 'true');
+        if (badgeEl) badgeEl.textContent = btn.dataset.badge || '';
+        if (titleEl) titleEl.textContent = btn.dataset.title || '';
+        if (detailEl) detailEl.textContent = btn.dataset.detail || '';
+        if (linkEl) linkEl.href = btn.dataset.href || '/architecture/platform-overview/';
+      });
+    });
+  });
+
+  // Full interactive architecture diagram controller
+  document.querySelectorAll<HTMLElement>('[data-ed-arch]').forEach((root) => {
+    const dataScript = root.querySelector<HTMLScriptElement>('[data-arch-nodes]');
+    if (!dataScript) return;
+    const nodesData = JSON.parse(dataScript.textContent || '{}');
+
+    const nodeButtons = root.querySelectorAll<HTMLButtonElement>('[data-node-id]');
+    const filterButtons = root.querySelectorAll<HTMLButtonElement>('[data-arch-filter]');
+
+    const tierEl = root.querySelector<HTMLElement>('[data-ai-tier]');
+    const nameEl = root.querySelector<HTMLElement>('[data-ai-name]');
+    const stackEl = root.querySelector<HTMLElement>('[data-ai-stack]');
+    const securityEl = root.querySelector<HTMLElement>('[data-ai-security]');
+    const metricEl = root.querySelector<HTMLElement>('[data-ai-metric]');
+    const linkEl = root.querySelector<HTMLAnchorElement>('[data-ai-link]');
+
+    const selectNode = (id: string) => {
+      const info = nodesData[id];
+      if (!info) return;
+      nodeButtons.forEach((b) => b.classList.toggle('is-selected', b.dataset.nodeId === id));
+      if (tierEl) tierEl.textContent = info.tier;
+      if (nameEl) nameEl.textContent = info.name;
+      if (stackEl) stackEl.textContent = info.stack;
+      if (securityEl) securityEl.textContent = info.security;
+      if (metricEl) metricEl.textContent = info.metric;
+      if (linkEl) {
+        linkEl.href = info.docHref;
+        linkEl.textContent = `${info.docLabel} →`;
+      }
+    };
+
+    nodeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.nodeId) selectNode(btn.dataset.nodeId);
+      });
+    });
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.archFilter || 'all';
+        filterButtons.forEach((f) => {
+          const active = f === btn;
+          f.classList.toggle('is-active', active);
+          f.setAttribute('aria-selected', String(active));
+        });
+
+        let firstMatched: string | null = null;
+        nodeButtons.forEach((nb) => {
+          const paths = (nb.dataset.paths || '').split(',');
+          const match = filter === 'all' || paths.includes(filter);
+          nb.classList.toggle('is-dimmed', !match);
+          if (match && !firstMatched && nb.dataset.nodeId) {
+            firstMatched = nb.dataset.nodeId;
+          }
+        });
+        if (filter !== 'all' && firstMatched) {
+          selectNode(firstMatched);
+        }
+      });
+    });
+  });
+</script>
