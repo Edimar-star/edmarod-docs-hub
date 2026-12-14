@@ -198,7 +198,6 @@ const compactNodes = [
     detail: 'Enruta tráfico HTTP interno hacia cada contenedor según subdominio, valida GET /health antes de conmutar tráfico y ejecuta rollbacks automáticos ante fallos.',
     badge: 'Rolling updates',
     href: '/adr/adr-002-seguridad-demos-y-contenedores/',
-    accent: true,
   },
   {
     id: 'c-origin',
@@ -226,7 +225,7 @@ const compactNodes = [
       {compactNodes.map((n, idx) => (
         <button
           type="button"
-          class:list={['ed-compact-node', { 'is-accent': n.accent, 'is-selected': idx === 2 }]}
+          class:list={['ed-compact-node', { 'is-selected': idx === 2 }]}
           data-compact-node={n.id}
           data-title={n.title}
           data-detail={n.detail}
@@ -308,9 +307,10 @@ const compactNodes = [
             return (
               <button
                 type="button"
-                class:list={['ed-anode', { 'is-highlight': key === 'tunnel', 'is-selected': key === 'tunnel' }]}
+                class:list={['ed-anode', { 'is-selected': key === 'tunnel' }]}
                 data-node-id={node.id}
                 data-paths={node.paths.join(',')}
+                aria-pressed={key === 'tunnel' ? 'true' : 'false'}
               >
                 <span class="ed-anode-step">0{idx + 1}</span>
                 <strong>{node.name}</strong>
@@ -397,9 +397,10 @@ const compactNodes = [
 )}
 
 <script>
-  // Compact home diagram controller
+  // Compact home diagram controller (click to select, click active again to deselect)
   document.querySelectorAll<HTMLElement>('[data-ed-compact-topo]').forEach((root) => {
     const buttons = root.querySelectorAll<HTMLButtonElement>('[data-compact-node]');
+    const inspectorEl = root.querySelector<HTMLElement>('[data-compact-inspector]');
     const badgeEl = root.querySelector<HTMLElement>('[data-ci-badge]');
     const titleEl = root.querySelector<HTMLElement>('[data-ci-title]');
     const detailEl = root.querySelector<HTMLElement>('[data-ci-detail]');
@@ -407,12 +408,24 @@ const compactNodes = [
 
     buttons.forEach((btn) => {
       btn.addEventListener('click', () => {
+        const wasSelected = btn.classList.contains('is-selected');
         buttons.forEach((b) => {
           b.classList.remove('is-selected');
           b.setAttribute('aria-pressed', 'false');
         });
+
+        if (wasSelected) {
+          if (inspectorEl) inspectorEl.classList.add('is-empty');
+          if (badgeEl) badgeEl.textContent = 'Sin selección';
+          if (titleEl) titleEl.textContent = 'Selecciona una etapa del flujo';
+          if (detailEl) detailEl.textContent = 'Haz clic en Cloudflare Edge, Cloudflare Tunnel, Traefik / Coolify o VPS Apps & Data para inspeccionar cómo opera cada capa.';
+          if (linkEl) linkEl.href = '/architecture/platform-overview/';
+          return;
+        }
+
         btn.classList.add('is-selected');
         btn.setAttribute('aria-pressed', 'true');
+        if (inspectorEl) inspectorEl.classList.remove('is-empty');
         if (badgeEl) badgeEl.textContent = btn.dataset.badge || '';
         if (titleEl) titleEl.textContent = btn.dataset.title || '';
         if (detailEl) detailEl.textContent = btn.dataset.detail || '';
@@ -421,7 +434,7 @@ const compactNodes = [
     });
   });
 
-  // Full interactive architecture diagram controller
+  // Full interactive architecture diagram controller (click to select / deselect)
   document.querySelectorAll<HTMLElement>('[data-ed-arch]').forEach((root) => {
     const dataScript = root.querySelector<HTMLScriptElement>('[data-arch-nodes]');
     if (!dataScript) return;
@@ -429,6 +442,7 @@ const compactNodes = [
 
     const nodeButtons = root.querySelectorAll<HTMLButtonElement>('[data-node-id]');
     const filterButtons = root.querySelectorAll<HTMLButtonElement>('[data-arch-filter]');
+    const inspectorEl = root.querySelector<HTMLElement>('[data-arch-inspector]');
 
     const tierEl = root.querySelector<HTMLElement>('[data-ai-tier]');
     const nameEl = root.querySelector<HTMLElement>('[data-ai-name]');
@@ -437,10 +451,32 @@ const compactNodes = [
     const metricEl = root.querySelector<HTMLElement>('[data-ai-metric]');
     const linkEl = root.querySelector<HTMLAnchorElement>('[data-ai-link]');
 
+    const clearSelection = () => {
+      nodeButtons.forEach((b) => {
+        b.classList.remove('is-selected');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      if (inspectorEl) inspectorEl.classList.add('is-empty');
+      if (tierEl) tierEl.textContent = 'INSPECTOR DE ARQUITECTURA';
+      if (nameEl) nameEl.textContent = 'Ningún nodo seleccionado';
+      if (stackEl) stackEl.textContent = 'Haz clic en cualquier servicio del diagrama para inspeccionar su stack.';
+      if (securityEl) securityEl.textContent = 'Revisa el aislamiento de red, TLS, AST o RBAC por servicio.';
+      if (metricEl) metricEl.textContent = 'También puedes usar los filtros superiores para resaltar una ruta completa.';
+      if (linkEl) {
+        linkEl.href = '/adr/adr-001-arquitectura-plataforma/';
+        linkEl.textContent = 'Ver ADR-001 →';
+      }
+    };
+
     const selectNode = (id: string) => {
       const info = nodesData[id];
       if (!info) return;
-      nodeButtons.forEach((b) => b.classList.toggle('is-selected', b.dataset.nodeId === id));
+      nodeButtons.forEach((b) => {
+        const active = b.dataset.nodeId === id;
+        b.classList.toggle('is-selected', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      if (inspectorEl) inspectorEl.classList.remove('is-empty');
       if (tierEl) tierEl.textContent = info.tier;
       if (nameEl) nameEl.textContent = info.name;
       if (stackEl) stackEl.textContent = info.stack;
@@ -454,7 +490,13 @@ const compactNodes = [
 
     nodeButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
-        if (btn.dataset.nodeId) selectNode(btn.dataset.nodeId);
+        const id = btn.dataset.nodeId;
+        if (!id) return;
+        if (btn.classList.contains('is-selected')) {
+          clearSelection();
+        } else {
+          selectNode(id);
+        }
       });
     });
 

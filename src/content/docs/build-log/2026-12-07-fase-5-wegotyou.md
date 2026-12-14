@@ -1,5 +1,5 @@
 ---
-title: "2026-12-07 — Fase 5: Ecosistema WeGotYou completo en producción"
+title: "Fase 5: Ecosistema WeGotYou completo en producción"
 description: Despliegue multi-repo de WeGotYou (Go Monolith, Socket.IO, Kong 3.7, LiteLLM Agent, Admin Hub, Customer App y Provider App) con restore Restic R2 validado.
 sidebar:
   order: 3

@@ -1,5 +1,5 @@
 ---
-title: "2026-12-13 — Fase 7: Identidad por Dominio, Three.js, Mapas Esri y RBAC en Servidor"
+title: "Fase 7: Identidad por Dominio, Three.js, Mapas Esri y RBAC"
 description: Rediseño proyecto por proyecto de las 6 plataformas de edmarod.com con paletas propias, telemetría cero-KV, mapas sin API key y autorización 403 verificada en PostgreSQL.
 sidebar:
   order: 5

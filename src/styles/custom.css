@@ -513,7 +513,7 @@ site-search dialog {
 
 .ed-recent-row {
   display: grid;
-  grid-template-columns: 112px 115px minmax(0, 1fr) 24px;
+  grid-template-columns: 122px minmax(0, 1fr) 24px;
   align-items: center;
   gap: 12px;
   padding: 13px 18px;
@@ -657,14 +657,10 @@ site-search dialog {
   transform: translateY(-2px);
 }
 
-.ed-compact-node.is-accent {
+.ed-compact-node.is-selected {
   background: var(--ed-accent-card-bg);
   border-color: var(--ed-accent-card-border);
-}
-
-.ed-compact-node.is-selected {
-  border-color: var(--ed-copper);
-  box-shadow: 0 0 0 2px var(--ed-copper-soft);
+  box-shadow: 0 6px 18px rgba(124, 45, 18, 0.22);
 }
 
 .ed-node-step {
@@ -675,7 +671,7 @@ site-search dialog {
   color: var(--ed-copper);
 }
 
-.ed-compact-node.is-accent .ed-node-step {
+.ed-compact-node.is-selected .ed-node-step {
   color: var(--ed-accent-card-muted);
 }
 
@@ -685,7 +681,7 @@ site-search dialog {
   color: var(--ed-ink);
 }
 
-.ed-compact-node.is-accent .ed-node-title {
+.ed-compact-node.is-selected .ed-node-title {
   color: var(--ed-accent-card-ink);
 }
 
@@ -696,8 +692,14 @@ site-search dialog {
   color: var(--ed-ink-muted);
 }
 
-.ed-compact-node.is-accent .ed-node-sub {
+.ed-compact-node.is-selected .ed-node-sub {
   color: rgba(255, 251, 235, 0.85);
+}
+
+.ed-compact-inspector.is-empty,
+.ed-arch-inspector.is-empty {
+  border-style: dashed;
+  opacity: 0.88;
 }
 
 .ed-compact-inspector {
@@ -876,23 +878,20 @@ site-search dialog {
   transform: translateY(-1px);
 }
 
-.ed-anode.is-highlight {
+.ed-anode.is-selected {
   background: var(--ed-accent-card-bg);
   border-color: var(--ed-accent-card-border);
+  box-shadow: 0 6px 18px rgba(124, 45, 18, 0.22);
 }
 
-.ed-anode.is-highlight strong {
+.ed-anode.is-selected strong {
   color: var(--ed-accent-card-ink);
 }
 
-.ed-anode.is-highlight .ed-anode-step,
-.ed-anode.is-highlight .ed-anode-meta {
+.ed-anode.is-selected .ed-anode-host,
+.ed-anode.is-selected .ed-anode-step,
+.ed-anode.is-selected .ed-anode-meta {
   color: var(--ed-accent-card-muted);
-}
-
-.ed-anode.is-selected {
-  border-color: var(--ed-copper);
-  box-shadow: 0 0 0 2px var(--ed-copper-soft);
 }
 
 .ed-anode.is-dimmed {
@@ -1261,11 +1260,7 @@ site-search dialog {
   }
 
   .ed-recent-row {
-    grid-template-columns: 92px minmax(0, 1fr) 20px;
-  }
-
-  .ed-recent-pill {
-    display: none;
+    grid-template-columns: 100px minmax(0, 1fr) 20px;
   }
 }
 
