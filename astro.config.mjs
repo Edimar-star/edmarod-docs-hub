@@ -7,13 +7,17 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Engineering Docs',
-      description: 'Documentación viva, arquitectura, ADRs y Build Log del ecosistema edmarod.com.',
+      description: 'Documentación viva, arquitectura interactiva, ADRs y Build Log del ecosistema edmarod.com.',
       favicon: '/favicon.svg',
       logo: {
         src: './src/assets/er-logo.svg',
         alt: 'edmarod Engineering Docs',
       },
       customCss: ['./src/styles/custom.css'],
+      components: {
+        ThemeSelect: './src/components/ThemeToggle.astro',
+        Search: './src/components/Search.astro',
+      },
       head: [
         {
           tag: 'link',

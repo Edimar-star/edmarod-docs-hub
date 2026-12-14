@@ -1,0 +1,162 @@
+---
+import DefaultSearch from '@astrojs/starlight/components/Search.astro';
+
+const recommendedPages = [
+  {
+    tag: 'ARQUITECTURA',
+    title: 'Arquitectura General y Topología Zero-SPOF',
+    desc: 'Diagrama interactivo de Cloudflare Edge, Tunnel QUIC, Traefik/Coolify y VPS.',
+    href: '/architecture/platform-overview/',
+  },
+  {
+    tag: 'BUILD LOG · FASE 7',
+    title: 'Identidad por Dominio, Three.js, Mapas Esri y RBAC',
+    desc: 'Resumen técnico del rediseño completo de las 6 plataformas en producción.',
+    href: '/build-log/2026-12-13-fase-7-rediseno-y-rbac/',
+  },
+  {
+    tag: 'ADR-003',
+    title: 'Telemetría Cero-Costo y RBAC 403 en Servidor',
+    desc: 'Por qué /api/ping usa 0 escrituras KV y cómo Flask valida roles contra PostgreSQL.',
+    href: '/adr/adr-003-identidad-por-dominio-telemetria-cero-costo-y-rbac/',
+  },
+  {
+    tag: 'ADR-002',
+    title: 'Seguridad para Demos Públicas y Contenedores',
+    desc: 'AST restringido sin eval(), imágenes no-root en GHCR y healthchecks Coolify.',
+    href: '/adr/adr-002-seguridad-demos-y-contenedores/',
+  },
+  {
+    tag: 'GUÍA',
+    title: 'Estándar de Git, Ramas y Commits Atómicos',
+    desc: 'Reglas obligatorias de PRs, ramas main protegidas y Conventional Commits.',
+    href: '/guides/git-workflow/',
+  },
+];
+
+const quickTopics = [
+  'Cloudflare Tunnel',
+  'RBAC',
+  'DuckDB',
+  'Traefik',
+  'Three.js',
+  'Restic',
+  'PostgreSQL',
+  'Kong',
+];
+---
+
+<DefaultSearch {...Astro.props} />
+
+<template id="ed-search-recs-tpl">
+  <div class="ed-search-recs" data-ed-search-recs>
+    <div class="ed-search-recs-section">
+      <div class="ed-search-recs-label">Temas sugeridos — haz clic para buscar</div>
+      <div class="ed-search-chips">
+        {quickTopics.map((topic) => (
+          <button type="button" class="ed-search-chip" data-search-query={topic}>
+            <span class="ed-chip-hash">#</span>{topic}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="ed-search-recs-section">
+      <div class="ed-search-recs-label">Documentos recomendados</div>
+      <div class="ed-search-rec-list">
+        {recommendedPages.map((item) => (
+          <a class="ed-search-rec-card" href={item.href}>
+            <div class="ed-search-rec-meta">
+              <span class="ed-search-rec-tag">{item.tag}</span>
+              <span class="ed-search-rec-arrow" aria-hidden="true">→</span>
+            </div>
+            <strong>{item.title}</strong>
+            <span>{item.desc}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+  function setupSearchRecommendations() {
+    const siteSearch = document.querySelector('site-search');
+    const tpl = document.getElementById('ed-search-recs-tpl') as HTMLTemplateElement | null;
+    if (!siteSearch || !tpl) return;
+
+    const dialog = siteSearch.querySelector('dialog');
+    const container = siteSearch.querySelector('.search-container') || siteSearch.querySelector('.dialog-frame');
+    if (!dialog || !container) return;
+
+    let recsEl = container.querySelector<HTMLElement>('[data-ed-search-recs]');
+    if (!recsEl) {
+      const frag = tpl.content.cloneNode(true);
+      container.appendChild(frag);
+      recsEl = container.querySelector<HTMLElement>('[data-ed-search-recs]');
+    }
+    if (!recsEl) return;
+
+    const syncVisibility = () => {
+      const input = container.querySelector<HTMLInputElement>('.pagefind-ui__search-input, input[type="search"], input[type="text"]');
+      const hasQuery = Boolean(input && input.value.trim().length > 0);
+      recsEl!.hidden = hasQuery;
+    };
+
+    const bindInputEvents = () => {
+      const input = container.querySelector<HTMLInputElement>('.pagefind-ui__search-input, input[type="search"], input[type="text"]');
+      if (input && !input.dataset.edBound) {
+        input.dataset.edBound = '1';
+        input.addEventListener('input', syncVisibility);
+        input.addEventListener('keyup', syncVisibility);
+        input.addEventListener('change', syncVisibility);
+      }
+      const clearBtn = container.querySelector<HTMLButtonElement>('.pagefind-ui__search-clear');
+      if (clearBtn && !clearBtn.dataset.edBound) {
+        clearBtn.dataset.edBound = '1';
+        clearBtn.addEventListener('click', () => setTimeout(syncVisibility, 20));
+      }
+      syncVisibility();
+    };
+
+    // Clickable topic chips populate Pagefind search input live
+    recsEl.querySelectorAll<HTMLButtonElement>('[data-search-query]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const query = chip.dataset.searchQuery || '';
+        const input = container.querySelector<HTMLInputElement>('.pagefind-ui__search-input, input[type="search"], input[type="text"]');
+        if (!input) return;
+        input.value = query;
+        input.focus();
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        syncVisibility();
+      });
+    });
+
+    // Close modal when navigating via a recommended link
+    recsEl.querySelectorAll<HTMLAnchorElement>('a.ed-search-rec-card').forEach((link) => {
+      link.addEventListener('click', () => {
+        if (dialog.open) dialog.close();
+      });
+    });
+
+    // Watch for Pagefind lazy mounting inside container and dialog open/close
+    const mo = new MutationObserver(() => bindInputEvents());
+    mo.observe(container, { childList: true, subtree: true });
+
+    const dialogMo = new MutationObserver(() => {
+      if (dialog.open) {
+        bindInputEvents();
+        setTimeout(bindInputEvents, 120);
+      }
+    });
+    dialogMo.observe(dialog, { attributes: true, attributeFilter: ['open'] });
+
+    bindInputEvents();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupSearchRecommendations);
+  } else {
+    setupSearchRecommendations();
+  }
+</script>

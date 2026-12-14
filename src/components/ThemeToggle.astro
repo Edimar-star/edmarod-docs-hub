@@ -1,0 +1,140 @@
+---
+// Custom Starlight ThemeSelect override: zero native <select>, zero overlapping icons.
+---
+
+<ed-theme-toggle class="ed-theme-toggle not-content" role="group" aria-label="Seleccionar tema visual">
+  <button type="button" class="ed-theme-btn" data-theme-value="light" title="Tema claro" aria-label="Tema claro" aria-pressed="false">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+    </svg>
+    <span>Claro</span>
+  </button>
+  <button type="button" class="ed-theme-btn" data-theme-value="dark" title="Tema oscuro" aria-label="Tema oscuro" aria-pressed="false">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+    </svg>
+    <span>Oscuro</span>
+  </button>
+  <button type="button" class="ed-theme-btn" data-theme-value="auto" title="Seguir sistema" aria-label="Seguir tema del sistema" aria-pressed="false">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+      <path d="M8 21h8M12 17v4"></path>
+    </svg>
+  </button>
+</ed-theme-toggle>
+
+<script>
+  const STORAGE_KEY = 'starlight-theme';
+
+  function getStoredTheme(): 'light' | 'dark' | 'auto' {
+    try {
+      const val = localStorage.getItem(STORAGE_KEY);
+      if (val === 'light' || val === 'dark') return val;
+    } catch {}
+    return 'auto';
+  }
+
+  function resolveTheme(mode: 'light' | 'dark' | 'auto'): 'light' | 'dark' {
+    if (mode === 'light' || mode === 'dark') return mode;
+    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  }
+
+  function applyTheme(mode: 'light' | 'dark' | 'auto', persist = true) {
+    const resolved = resolveTheme(mode);
+    document.documentElement.dataset.theme = resolved;
+    if (persist) {
+      try {
+        if (mode === 'auto') {
+          localStorage.setItem(STORAGE_KEY, '');
+        } else {
+          localStorage.setItem(STORAGE_KEY, mode);
+        }
+      } catch {}
+    }
+    syncAllToggles(mode);
+  }
+
+  function syncAllToggles(activeMode: 'light' | 'dark' | 'auto') {
+    document.querySelectorAll('ed-theme-toggle').forEach((toggle) => {
+      toggle.querySelectorAll<HTMLButtonElement>('.ed-theme-btn').forEach((btn) => {
+        const isActive = btn.dataset.themeValue === activeMode;
+        btn.classList.toggle('is-active', isActive);
+        btn.setAttribute('aria-pressed', String(isActive));
+      });
+    });
+  }
+
+  class EdThemeToggle extends HTMLElement {
+    connectedCallback() {
+      syncAllToggles(getStoredTheme());
+      this.querySelectorAll<HTMLButtonElement>('.ed-theme-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.themeValue;
+          if (val === 'light' || val === 'dark' || val === 'auto') {
+            applyTheme(val, true);
+          }
+        });
+      });
+    }
+  }
+
+  if (!customElements.get('ed-theme-toggle')) {
+    customElements.define('ed-theme-toggle', EdThemeToggle);
+  }
+
+  window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+    if (getStoredTheme() === 'auto') {
+      applyTheme('auto', false);
+    }
+  });
+</script>
+
+<style>
+  .ed-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--ed-surface-alt);
+    border: 1px solid var(--ed-border);
+  }
+
+  .ed-theme-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--ed-ink-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 7px;
+    font-family: var(--sl-font);
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .ed-theme-btn:hover {
+    color: var(--ed-ink);
+  }
+
+  .ed-theme-btn.is-active {
+    background: var(--ed-surface);
+    color: var(--ed-copper-strong);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), inset 0 0 0 1px var(--ed-copper-border);
+  }
+
+  @media (max-width: 1120px) {
+    .ed-theme-btn span {
+      display: none;
+    }
+    .ed-theme-btn {
+      padding: 6px 7px;
+    }
+  }
+</style>
