@@ -1,5 +1,5 @@
 ---
-title: "2026-12-08 — Fase 6: Data/ML Platform y WhatsApp Support Platform en vivo"
+title: "Fase 6: Data/ML Platform y WhatsApp Support Platform"
 description: Despliegue en producción de data.edmarod.com (DuckDB + Hive Parquet + ML) y support.edmarod.com (React + TS + Flask + SQLAlchemy + PostgreSQL + Socket.IO).
 sidebar:
   order: 4
