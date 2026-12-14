@@ -1,82 +1,129 @@
 ---
 title: Engineering Docs Hub
-description: Documentación viva, arquitectura, ADRs y Build Log del ecosistema edmarod.com.
+description: Documentación técnica viva, arquitectura interactiva, ADRs y Build Log del ecosistema edmarod.com.
 template: splash
 hero:
-  tagline: Registro técnico en vivo de cómo se diseña, despliega, asegura y opera cada servicio de edmarod.com.
+  tagline: Manual técnico en producción de cómo se diseña, despliega, asegura y opera cada servicio del ecosistema edmarod.com.
   actions:
-    - text: Leer Build Log (Fase 7)
-      link: /build-log/2026-12-13-fase-7-rediseno-y-rbac/
-      icon: right-arrow
-    - text: Ver Arquitectura
+    - text: Explorar Arquitectura Interactiva
       link: /architecture/platform-overview/
+      icon: right-arrow
+    - text: Build Log — Fase 7
+      link: /build-log/2026-12-13-fase-7-rediseno-y-rbac/
       icon: open-book
       variant: minimal
 ---
 
-import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
 
-<div class="ed-meta-row">
-  <span class="ed-pill is-green">● 6 Servicios en Producción</span>
-  <span class="ed-pill is-copper">0 Puertos Públicos en VPS</span>
-  <span class="ed-pill">Cloudflare Free Tier · $0/mes Edge</span>
-  <span class="ed-pill">Astro Starlight · Workers Assets</span>
+<div class="ed-kpi-strip not-content">
+  <div class="ed-kpi-card">
+    <span class="ed-kpi-label">SERVICIOS ACTIVOS</span>
+    <strong class="ed-kpi-value is-green">● 6 Plataformas</strong>
+    <span class="ed-kpi-sub">3 Edge + 4 Apps VPS 24/7</span>
+  </div>
+  <div class="ed-kpi-card">
+    <span class="ed-kpi-label">EXPOSICIÓN DE RED</span>
+    <strong class="ed-kpi-value is-copper">0 Puertos Públicos</strong>
+    <span class="ed-kpi-sub">Cloudflare Tunnel QUIC + Tailscale</span>
+  </div>
+  <div class="ed-kpi-card">
+    <span class="ed-kpi-label">COSTO CAPA EDGE</span>
+    <strong class="ed-kpi-value">$0 / mes</strong>
+    <span class="ed-kpi-sub">Cloudflare Workers · KV · Pages</span>
+  </div>
+  <div class="ed-kpi-card">
+    <span class="ed-kpi-label">RESILIENCIA</span>
+    <strong class="ed-kpi-value">Zero-SPOF + R2</strong>
+    <span class="ed-kpi-sub">Backups Restic cifrados probados</span>
+  </div>
 </div>
 
-<div class="ed-topology">
-  <div class="ed-topology-head">
-    <strong>Edge &amp; Tunnel Topology — Zero-SPOF Deployment</strong>
-    <span>FIG 1.0 · INGRESS FLOW</span>
-  </div>
-  <div class="ed-flow">
-    <div class="ed-node">
-      <small>01 · INGRESS</small>
-      <strong>Cloudflare Edge</strong>
-      <span>WAF · TLS Strict · Workers Assets</span>
-    </div>
-    <div class="ed-node">
-      <small>02 · ENCRYPTED</small>
-      <strong>Cloudflare Tunnel</strong>
-      <span>cloudflared QUIC · 0 puertos abiertos</span>
-    </div>
-    <div class="ed-node is-accent">
-      <small>03 · REVERSE PROXY</small>
-      <strong>Traefik / Coolify</strong>
-      <span>Redes aisladas · Healthchecks · Rollbacks</span>
-    </div>
-    <div class="ed-node">
-      <small>04 · ORIGIN MESH</small>
-      <strong>VPS Apps &amp; Data</strong>
-      <span>PostgreSQL · DuckDB · Redis · R2</span>
-    </div>
-  </div>
-  <div class="ed-topology-foot">
-    <span>Administración privada exclusiva por <code>Tailscale</code> + cadena <code>DOCKER-USER</code> en UFW.</span>
-    <span>Backups cifrados <code>Restic → R2</code> · Sonda externa <code>Cron */5m</code></span>
-  </div>
-</div>
+<ArchitectureDiagram mode="compact" />
 
 ## Secciones principales
 
-<CardGrid stagger>
-  <LinkCard
-    title="Build Log"
-    description="Bitácora cronológica real desde Fases 0–2 hasta Fase 7 con incidentes, métricas y soluciones en producción."
-    href="/build-log/2026-12-13-fase-7-rediseno-y-rbac/"
-  />
-  <LinkCard
-    title="Arquitectura General"
-    description="Topología Zero-SPOF en Cloudflare Edge + VPS Ubuntu 26.04 (32 GB RAM / 500 GB SSD) y observabilidad dual."
-    href="/architecture/platform-overview/"
-  />
-  <LinkCard
-    title="Architecture Decision Records (ADRs)"
-    description="Decisiones técnicas documentadas con contexto y trade-offs: infraestructura base, seguridad AST y RBAC en servidor."
-    href="/adr/adr-003-identidad-por-dominio-telemetria-cero-costo-y-rbac/"
-  />
-  <LinkCard
-    title="Guías y Estándares"
-    description="Flujo obligatorio de ramas, Pull Requests, commits atómicos Conventional Commits y verificación en producción."
-    href="/guides/git-workflow/"
-  />
-</CardGrid>
+<div class="ed-section-grid not-content">
+  <a class="ed-sec-card" href="/architecture/platform-overview/">
+    <div>
+      <div class="ed-sec-top">
+        <span class="ed-sec-badge">ARQUITECTURA</span>
+        <span class="ed-sec-arrow" aria-hidden="true">→</span>
+      </div>
+      <h3>Topología General e Interactiva</h3>
+      <p>Mapa interactivo por capas (Edge, Cloudflare Tunnel, Traefik/Coolify, VPS Ubuntu 26.04) y simulador de peticiones de seguridad.</p>
+    </div>
+    <span class="ed-sec-foot">Diagramas interactivos · Mapa de servicios</span>
+  </a>
+
+  <a class="ed-sec-card" href="/build-log/2026-12-13-fase-7-rediseno-y-rbac/">
+    <div>
+      <div class="ed-sec-top">
+        <span class="ed-sec-badge">BUILD LOG</span>
+        <span class="ed-sec-arrow" aria-hidden="true">→</span>
+      </div>
+      <h3>Bitácora Cronológica (Fases 0–7)</h3>
+      <p>Registro real de cada despliegue, incidente encontrado en producción, métricas obtenidas y soluciones aplicadas en cada fase.</p>
+    </div>
+    <span class="ed-sec-foot">Última entrada: Fase 7 (2026-12-13)</span>
+  </a>
+
+  <a class="ed-sec-card" href="/adr/adr-003-identidad-por-dominio-telemetria-cero-costo-y-rbac/">
+    <div>
+      <div class="ed-sec-top">
+        <span class="ed-sec-badge">ADRs</span>
+        <span class="ed-sec-arrow" aria-hidden="true">→</span>
+      </div>
+      <h3>Architecture Decision Records</h3>
+      <p>Contexto, decisiones y trade-offs detrás de la infraestructura Zero-SPOF, evaluación AST segura, telemetría 0-KV y RBAC 403.</p>
+    </div>
+    <span class="ed-sec-foot">ADR-001 · ADR-002 · ADR-003</span>
+  </a>
+
+  <a class="ed-sec-card" href="/guides/git-workflow/">
+    <div>
+      <div class="ed-sec-top">
+        <span class="ed-sec-badge">ESTÁNDARES</span>
+        <span class="ed-sec-arrow" aria-hidden="true">→</span>
+      </div>
+      <h3>Guías de Ingeniería y Git</h3>
+      <p>Flujo obligatorio de ramas protegidas, Pull Requests, Conventional Commits atómicos y verificación end-to-end tras cada deploy.</p>
+    </div>
+    <span class="ed-sec-foot">CI/CD · GHCR · Workers Builds</span>
+  </a>
+</div>
+
+## Últimas publicaciones técnicas
+
+<div class="ed-recent-list not-content">
+  <a class="ed-recent-row" href="/build-log/2026-12-13-fase-7-rediseno-y-rbac/">
+    <span class="ed-recent-date">2026-12-13</span>
+    <span class="ed-recent-pill is-copper">BUILD LOG</span>
+    <span class="ed-recent-title">Fase 7: Identidad por dominio, Three.js, mapas Esri y RBAC 403 en servidor</span>
+    <span class="ed-recent-go" aria-hidden="true">→</span>
+  </a>
+  <a class="ed-recent-row" href="/adr/adr-003-identidad-por-dominio-telemetria-cero-costo-y-rbac/">
+    <span class="ed-recent-date">2026-12-13</span>
+    <span class="ed-recent-pill">ADR-003</span>
+    <span class="ed-recent-title">Identidad por dominio, telemetría cero-costo (0 KV writes) y RBAC verificado en Postgres</span>
+    <span class="ed-recent-go" aria-hidden="true">→</span>
+  </a>
+  <a class="ed-recent-row" href="/architecture/platform-overview/">
+    <span class="ed-recent-date">2026-12-13</span>
+    <span class="ed-recent-pill is-green">ARQUITECTURA</span>
+    <span class="ed-recent-title">Arquitectura General Zero-SPOF + Explorador Visual Interactivo</span>
+    <span class="ed-recent-go" aria-hidden="true">→</span>
+  </a>
+  <a class="ed-recent-row" href="/build-log/2026-12-08-fase-6-data-y-support/">
+    <span class="ed-recent-date">2026-12-08</span>
+    <span class="ed-recent-pill">BUILD LOG</span>
+    <span class="ed-recent-title">Fase 6: Data/ML Lakehouse (DuckDB + Parquet) y WhatsApp Support Platform</span>
+    <span class="ed-recent-go" aria-hidden="true">→</span>
+  </a>
+  <a class="ed-recent-row" href="/build-log/2026-12-07-fase-5-wegotyou/">
+    <span class="ed-recent-date">2026-12-07</span>
+    <span class="ed-recent-pill">BUILD LOG</span>
+    <span class="ed-recent-title">Fase 5: Ecosistema WeGotYou completo (Kong 3.7, Go Monolith, Socket.IO y Restore R2)</span>
+    <span class="ed-recent-go" aria-hidden="true">→</span>
+  </a>
+</div>

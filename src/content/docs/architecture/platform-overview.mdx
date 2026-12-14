@@ -1,0 +1,63 @@
+---
+title: Arquitectura General de edmarod.com
+description: Topología interactiva Zero-SPOF entre Cloudflare Edge, Cloudflare Tunnel, Traefik/Coolify y el VPS Ubuntu 26.04.
+sidebar:
+  order: 1
+---
+
+import ArchitectureDiagram from '../../../components/ArchitectureDiagram.astro';
+import SecurityFlowDiagram from '../../../components/SecurityFlowDiagram.astro';
+
+## Principio de diseño: sin punto único de fallo (SPOF)
+
+El portafolio (`edmarod.com`), el monitor de estado (`status.edmarod.com`) y esta documentación (`docs.edmarod.com`) corren sobre **Cloudflare Pages y Cloudflare Workers** de forma completamente independiente del VPS. Si el servidor entra en mantenimiento o sufre un incidente, la capa pública, la documentación y las alertas en Telegram siguen operando.
+
+Usa los **filtros de ruta** o haz clic en cualquier nodo del diagrama para inspeccionar su stack real, controles de seguridad y enlace al ADR o Build Log correspondiente:
+
+<ArchitectureDiagram mode="full" />
+
+## Simulador de flujo de seguridad en peticiones
+
+Haz clic en cada escenario para recorrer cómo atraviesa una petición real las capas de defensa (Cloudflare Edge, Tunnel, AST restringido, DuckDB `read_only` y RBAC `403` verificado en PostgreSQL):
+
+<SecurityFlowDiagram />
+
+<details class="ed-ascii-details">
+  <summary>Ver vista rápida en árbol ASCII compacto (sin desbordamiento)</summary>
+
+```text
+INTERNET
+ ├── Cloudflare Edge ($0/mes · Sin SPOF)
+ │    ├── edmarod.com        [Portafolio Three.js + Clásico + CV ATS]
+ │    ├── status.edmarod.com [System Monitor v2 + Cron */5m + /api/ping]
+ │    └── docs.edmarod.com   [Astro Starlight + Workers Static Assets]
+ │
+ └── Cloudflare WAF + Tunnel (QUIC saliente · 0 puertos públicos)
+      └── VPS Ubuntu 26.04 (32 GB RAM · 500 GB SSD)
+           ├── Traefik / Coolify (Admin exclusivo vía Tailscale)
+           ├── Apps aisladas 24/7
+           │    ├── excel.edmarod.com   [FastAPI + AST seguro]
+           │    ├── wegotyou-api        [Kong 3.7 -> Go + Socket.IO]
+           │    ├── data.edmarod.com    [DuckDB + Parquet + Esri]
+           │    └── support.edmarod.com [Flask + React + RBAC 403]
+           ├── Datos internos (0 puertos al host)
+           │    ├── PostgreSQL (1 DB y rol aislado por app)
+           │    └── Redis Pub/Sub
+           ├── Observabilidad privada (Tailscale)
+           │    └── Beszel · Dozzle · Uptime Kuma
+           └── Backups cifrados (Restic -> Cloudflare R2)
+```
+
+</details>
+
+## Mapa de servicios en producción
+
+| Servicio | Subdominio | Hosting | Stack / Rol |
+| --- | --- | --- | --- |
+| **Portafolio Interactivo** | `edmarod.com` | Cloudflare Pages | Three.js (2 mundos) + Modo Clásico + CV LaTeX ATS |
+| **System Status Monitor** | `status.edmarod.com` | Cloudflare Worker + KV | Telemetría Edge, osciloscopio `/api/ping` (0 KV writes) y alertas Telegram |
+| **Engineering Docs Hub** | `docs.edmarod.com` | Cloudflare Workers Assets | Astro 5 + Starlight — ADRs, topología interactiva y Build Log vivo |
+| **Excel Automation Studio** | `excel.edmarod.com` | VPS (Coolify) | FastAPI + AST seguro (`POST /api/inspect`) + reglas YAML |
+| **WeGotYou** | `wegotyou.edmarod.com` / `wegotyou-api.edmarod.com` | Cloudflare Edge + VPS | Expo Web SPAs + Kong 3.7 → Go Orchestrator + Socket.IO + PostgreSQL |
+| **Data / ML Lakehouse** | `data.edmarod.com` | VPS (Coolify) | DuckDB + 42 particiones Hive Parquet + scikit-learn (`ROC-AUC 0.9164`) + Esri ArcGIS |
+| **Support Desk Platform** | `support.edmarod.com` | VPS (Coolify) | React 18 + TS + Flask + Socket.IO (`gevent`) + PostgreSQL + RBAC `403` |
